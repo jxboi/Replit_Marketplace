@@ -1,5 +1,5 @@
 import { useState, useRef } from "react";
-import { Upload, X } from "lucide-react";
+import { Upload, X, Camera } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
 
@@ -11,6 +11,7 @@ interface ImageUploadProps {
 export default function ImageUpload({ value, onChange }: ImageUploadProps) {
   const [isDragging, setIsDragging] = useState(false);
   const fileInputRef = useRef<HTMLInputElement>(null);
+  const cameraInputRef = useRef<HTMLInputElement>(null);
 
   const handleDragOver = (e: React.DragEvent) => {
     e.preventDefault();
@@ -50,6 +51,9 @@ export default function ImageUpload({ value, onChange }: ImageUploadProps) {
     if (fileInputRef.current) {
       fileInputRef.current.value = "";
     }
+    if (cameraInputRef.current) {
+      cameraInputRef.current.value = "";
+    }
   };
 
   if (value) {
@@ -71,20 +75,53 @@ export default function ImageUpload({ value, onChange }: ImageUploadProps) {
   }
 
   return (
-    <div
-      onDragOver={handleDragOver}
-      onDragLeave={handleDragLeave}
-      onDrop={handleDrop}
-      className={cn(
-        "flex aspect-[4/3] cursor-pointer flex-col items-center justify-center rounded-2xl border-2 border-dashed transition-colors",
-        isDragging ? "border-primary bg-primary/5" : "border-border hover-elevate"
-      )}
-      onClick={() => fileInputRef.current?.click()}
-      data-testid="div-upload-area"
-    >
-      <Upload className="mb-3 h-12 w-12 text-muted-foreground" />
-      <p className="mb-1 text-sm font-medium text-foreground">Click to upload or drag and drop</p>
-      <p className="text-xs text-muted-foreground">PNG, JPG, GIF up to 10MB</p>
+    <div className="space-y-3">
+      <Button
+        type="button"
+        variant="default"
+        size="lg"
+        className="w-full rounded-full h-14 text-base"
+        onClick={() => cameraInputRef.current?.click()}
+        data-testid="button-camera"
+      >
+        <Camera className="mr-2 h-5 w-5" />
+        Take Photo
+      </Button>
+      
+      <div className="relative">
+        <div className="absolute inset-0 flex items-center">
+          <span className="w-full border-t" />
+        </div>
+        <div className="relative flex justify-center text-xs uppercase">
+          <span className="bg-background px-2 text-muted-foreground">or</span>
+        </div>
+      </div>
+
+      <div
+        onDragOver={handleDragOver}
+        onDragLeave={handleDragLeave}
+        onDrop={handleDrop}
+        className={cn(
+          "flex aspect-[4/3] cursor-pointer flex-col items-center justify-center rounded-2xl border-2 border-dashed transition-colors",
+          isDragging ? "border-primary bg-primary/5" : "border-border hover-elevate"
+        )}
+        onClick={() => fileInputRef.current?.click()}
+        data-testid="div-upload-area"
+      >
+        <Upload className="mb-3 h-10 w-10 text-muted-foreground" />
+        <p className="mb-1 text-sm font-medium text-foreground">Upload from gallery</p>
+        <p className="text-xs text-muted-foreground">or drag and drop</p>
+      </div>
+
+      <input
+        ref={cameraInputRef}
+        type="file"
+        accept="image/*"
+        capture="environment"
+        className="hidden"
+        onChange={handleFileSelect}
+        data-testid="input-camera"
+      />
       <input
         ref={fileInputRef}
         type="file"

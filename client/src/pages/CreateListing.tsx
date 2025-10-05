@@ -24,13 +24,16 @@ export default function CreateListing() {
   const { toast } = useToast();
 
   const form = useForm<InsertListing>({
-    resolver: zodResolver(insertListingSchema),
+    resolver: zodResolver(insertListingSchema.extend({
+      description: insertListingSchema.shape.description.optional().default(""),
+      location: insertListingSchema.shape.location.optional().default(""),
+    })),
     defaultValues: {
       title: "",
       description: "",
       price: 0,
-      category: "",
-      condition: "",
+      category: "Other",
+      condition: "Good",
       imageUrl: "",
       sellerName: "",
       sellerContact: "",
@@ -85,7 +88,8 @@ export default function CreateListing() {
 
         <Card>
           <CardHeader>
-            <CardTitle className="text-2xl">Create a Listing</CardTitle>
+            <CardTitle className="text-2xl">List Your Item</CardTitle>
+            <p className="text-sm text-muted-foreground">Snap a photo and add a few details</p>
           </CardHeader>
           <CardContent>
             <Form {...form}>
@@ -95,7 +99,7 @@ export default function CreateListing() {
                   name="imageUrl"
                   render={({ field }) => (
                     <FormItem>
-                      <FormLabel>Product Image *</FormLabel>
+                      <FormLabel>Photo *</FormLabel>
                       <FormControl>
                         <ImageUpload value={field.value} onChange={field.onChange} />
                       </FormControl>
@@ -109,10 +113,11 @@ export default function CreateListing() {
                   name="title"
                   render={({ field }) => (
                     <FormItem>
-                      <FormLabel>Title *</FormLabel>
+                      <FormLabel>What are you selling? *</FormLabel>
                       <FormControl>
                         <Input
-                          placeholder="e.g., iPhone 14 Pro Max 256GB"
+                          placeholder="e.g., iPhone 14 Pro, Vintage Jacket, Mountain Bike"
+                          className="text-base"
                           {...field}
                           data-testid="input-title"
                         />
@@ -127,11 +132,11 @@ export default function CreateListing() {
                   name="description"
                   render={({ field }) => (
                     <FormItem>
-                      <FormLabel>Description *</FormLabel>
+                      <FormLabel>Quick Description (Optional)</FormLabel>
                       <FormControl>
                         <Textarea
-                          placeholder="Describe your item in detail..."
-                          className="min-h-32 resize-none"
+                          placeholder="Add a short description..."
+                          className="min-h-20 resize-none text-base"
                           {...field}
                           data-testid="textarea-description"
                         />
@@ -141,7 +146,7 @@ export default function CreateListing() {
                   )}
                 />
 
-                <div className="grid gap-6 sm:grid-cols-2">
+                <div className="grid gap-4 sm:grid-cols-2">
                   <FormField
                     control={form.control}
                     name="price"
@@ -152,6 +157,7 @@ export default function CreateListing() {
                           <Input
                             type="number"
                             placeholder="0"
+                            className="text-lg"
                             {...field}
                             onChange={(e) => field.onChange(parseInt(e.target.value) || 0)}
                             data-testid="input-price"
@@ -168,7 +174,7 @@ export default function CreateListing() {
                     render={({ field }) => (
                       <FormItem>
                         <FormLabel>Condition *</FormLabel>
-                        <Select onValueChange={field.onChange} defaultValue={field.value}>
+                        <Select onValueChange={field.onChange} value={field.value}>
                           <FormControl>
                             <SelectTrigger data-testid="select-condition">
                               <SelectValue placeholder="Select condition" />
@@ -194,7 +200,7 @@ export default function CreateListing() {
                   render={({ field }) => (
                     <FormItem>
                       <FormLabel>Category *</FormLabel>
-                      <Select onValueChange={field.onChange} defaultValue={field.value}>
+                      <Select onValueChange={field.onChange} value={field.value}>
                         <FormControl>
                           <SelectTrigger data-testid="select-category">
                             <SelectValue placeholder="Select category" />
@@ -213,36 +219,18 @@ export default function CreateListing() {
                   )}
                 />
 
-                <FormField
-                  control={form.control}
-                  name="location"
-                  render={({ field }) => (
-                    <FormItem>
-                      <FormLabel>Location *</FormLabel>
-                      <FormControl>
-                        <Input
-                          placeholder="e.g., San Francisco, CA"
-                          {...field}
-                          data-testid="input-location"
-                        />
-                      </FormControl>
-                      <FormMessage />
-                    </FormItem>
-                  )}
-                />
-
                 <div className="border-t pt-6">
-                  <h3 className="mb-4 font-semibold text-foreground">Your Contact Information</h3>
+                  <h3 className="mb-4 font-semibold text-foreground">Your Contact Info</h3>
                   <div className="space-y-4">
                     <FormField
                       control={form.control}
                       name="sellerName"
                       render={({ field }) => (
                         <FormItem>
-                          <FormLabel>Your Name *</FormLabel>
+                          <FormLabel>Name *</FormLabel>
                           <FormControl>
                             <Input
-                              placeholder="John Doe"
+                              placeholder="Your name"
                               {...field}
                               data-testid="input-seller-name"
                             />
@@ -260,7 +248,7 @@ export default function CreateListing() {
                           <FormLabel>Email or Phone *</FormLabel>
                           <FormControl>
                             <Input
-                              placeholder="john@example.com or +1 234 567 8900"
+                              placeholder="How buyers can reach you"
                               {...field}
                               data-testid="input-seller-contact"
                             />
@@ -279,7 +267,7 @@ export default function CreateListing() {
                   disabled={createMutation.isPending}
                   data-testid="button-submit"
                 >
-                  {createMutation.isPending ? "Creating..." : "Create Listing"}
+                  {createMutation.isPending ? "Listing..." : "List Item"}
                 </Button>
               </form>
             </Form>
