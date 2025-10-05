@@ -1,17 +1,21 @@
-import { type Listing, type InsertListing } from "@shared/schema";
+import { type Listing, type InsertListing, type Message, type InsertMessage } from "@shared/schema";
 import { randomUUID } from "crypto";
 
 export interface IStorage {
   getListings(): Promise<Listing[]>;
   getListing(id: string): Promise<Listing | undefined>;
   createListing(listing: InsertListing): Promise<Listing>;
+  getMessages(listingId: string): Promise<Message[]>;
+  createMessage(message: InsertMessage): Promise<Message>;
 }
 
 export class MemStorage implements IStorage {
   private listings: Map<string, Listing>;
+  private messages: Map<string, Message[]>;
 
   constructor() {
     this.listings = new Map();
+    this.messages = new Map();
     this.seedData();
   }
 
@@ -138,6 +142,28 @@ export class MemStorage implements IStorage {
     };
     this.listings.set(id, listing);
     return listing;
+  }
+
+  async getMessages(listingId: string): Promise<Message[]> {
+    const messages = this.messages.get(listingId) || [];
+    return messages.sort((a, b) => 
+      new Date(a.createdAt).getTime() - new Date(b.createdAt).getTime()
+    );
+  }
+
+  async createMessage(insertMessage: InsertMessage): Promise<Message> {
+    const id = randomUUID();
+    const message: Message = {
+      ...insertMessage,
+      id,
+      createdAt: new Date(),
+    };
+    
+    const listingMessages = this.messages.get(insertMessage.listingId) || [];
+    listingMessages.push(message);
+    this.messages.set(insertMessage.listingId, listingMessages);
+    
+    return message;
   }
 }
 

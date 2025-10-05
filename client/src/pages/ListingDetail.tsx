@@ -1,12 +1,12 @@
 import { useQuery } from "@tanstack/react-query";
 import { useRoute, Link } from "wouter";
-import { ArrowLeft, MapPin, Clock, Mail, Phone } from "lucide-react";
-import { Button } from "@/components/ui/button";
+import { ArrowLeft, MapPin, Clock, Mail } from "lucide-react";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { type Listing } from "@shared/schema";
 import { formatDistanceToNow } from "date-fns";
 import NavBar from "@/components/NavBar";
+import ChatPanel from "@/components/ChatPanel";
 
 export default function ListingDetail() {
   const [, params] = useRoute("/listing/:id");
@@ -100,30 +100,7 @@ export default function ListingDetail() {
               </CardContent>
             </Card>
 
-            <Card>
-              <CardHeader>
-                <CardTitle>Seller Information</CardTitle>
-              </CardHeader>
-              <CardContent className="space-y-4">
-                <div>
-                  <p className="font-semibold text-foreground" data-testid="text-seller-name">{listing.sellerName}</p>
-                </div>
-                <div className="space-y-2">
-                  <a 
-                    href={`mailto:${listing.sellerContact}`}
-                    className="flex items-center gap-2 text-sm text-primary hover:underline"
-                    data-testid="link-email"
-                  >
-                    <Mail className="h-4 w-4" />
-                    {listing.sellerContact}
-                  </a>
-                </div>
-                <Button className="w-full rounded-full" size="lg" data-testid="button-contact">
-                  <Mail className="mr-2 h-4 w-4" />
-                  Contact Seller
-                </Button>
-              </CardContent>
-            </Card>
+            <ChatPanel listingId={listing.id} />
           </div>
         </div>
       </main>
