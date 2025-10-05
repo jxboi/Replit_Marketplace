@@ -1,7 +1,6 @@
 import { type Listing } from "@shared/schema";
 import { Card } from "@/components/ui/card";
-import { MapPin, Clock } from "lucide-react";
-import { formatDistanceToNow } from "date-fns";
+import { Badge } from "@/components/ui/badge";
 import { Link } from "wouter";
 
 interface ListingCardProps {
@@ -9,36 +8,34 @@ interface ListingCardProps {
 }
 
 export default function ListingCard({ listing }: ListingCardProps) {
-  const timeAgo = formatDistanceToNow(new Date(listing.createdAt), { addSuffix: true });
-
   return (
     <Link href={`/listing/${listing.id}`}>
       <a data-testid={`link-listing-${listing.id}`}>
-        <Card className="group overflow-hidden border transition-transform hover:scale-[1.02]">
-          <div className="aspect-[4/5] overflow-hidden rounded-t-2xl bg-muted">
+        <Card className="group overflow-hidden border transition-all hover:scale-[1.02] hover:shadow-md">
+          <div className="relative aspect-[4/5] overflow-hidden bg-muted">
             <img
               src={listing.imageUrl}
               alt={listing.title}
-              className="h-full w-full object-cover transition-transform group-hover:scale-105"
+              className="h-full w-full object-cover transition-transform duration-300 group-hover:scale-105"
               data-testid={`img-listing-${listing.id}`}
             />
+            <div className="absolute left-3 top-3">
+              <Badge variant="secondary" className="bg-background/90 backdrop-blur-sm" data-testid={`badge-condition-${listing.id}`}>
+                {listing.condition}
+              </Badge>
+            </div>
           </div>
           <div className="space-y-2 p-4">
-            <h3 className="line-clamp-2 text-lg font-semibold text-foreground" data-testid={`text-title-${listing.id}`}>
+            <h3 className="line-clamp-2 min-h-[3.5rem] text-lg font-semibold leading-tight text-foreground" data-testid={`text-title-${listing.id}`}>
               {listing.title}
             </h3>
-            <p className="text-xl font-bold text-foreground" data-testid={`text-price-${listing.id}`}>
-              ${listing.price.toLocaleString()}
-            </p>
-            <div className="flex items-center gap-4 text-sm text-muted-foreground">
-              <div className="flex items-center gap-1">
-                <MapPin className="h-3.5 w-3.5" />
-                <span className="line-clamp-1">{listing.location}</span>
-              </div>
-              <div className="flex items-center gap-1">
-                <Clock className="h-3.5 w-3.5" />
-                <span>{timeAgo}</span>
-              </div>
+            <div className="flex items-baseline justify-between gap-2">
+              <p className="text-2xl font-bold text-foreground" data-testid={`text-price-${listing.id}`}>
+                ${listing.price.toLocaleString()}
+              </p>
+              <Badge variant="outline" className="text-xs" data-testid={`badge-category-${listing.id}`}>
+                {listing.category}
+              </Badge>
             </div>
           </div>
         </Card>

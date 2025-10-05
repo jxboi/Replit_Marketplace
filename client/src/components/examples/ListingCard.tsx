@@ -5,7 +5,7 @@ export default function ListingCardExample() {
   const mockListing: Listing = {
     id: "1",
     title: "iPhone 14 Pro Max 256GB - Space Black",
-    description: "Excellent condition",
+    description: "Excellent condition, barely used. Includes original box and accessories.",
     price: 899,
     category: "Electronics",
     condition: "Like New",
@@ -17,7 +17,7 @@ export default function ListingCardExample() {
   }
   
   return (
-    <div className="w-72">
+    <div className="w-80">
       <ListingCard listing={mockListing} />
     </div>
   )
