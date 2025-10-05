@@ -50,6 +50,11 @@ export async function registerRoutes(app: Express): Promise<Server> {
 
   app.post("/api/listings/:id/messages", async (req, res) => {
     try {
+      const listing = await storage.getListing(req.params.id);
+      if (!listing) {
+        return res.status(404).json({ error: "Listing not found" });
+      }
+      
       const messageData = {
         ...req.body,
         listingId: req.params.id,

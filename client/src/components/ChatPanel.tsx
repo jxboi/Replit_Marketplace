@@ -11,6 +11,7 @@ import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Form, FormControl, FormField, FormItem } from "@/components/ui/form";
 import { useWebSocket } from "@/hooks/useWebSocket";
 import { useDisplayName } from "@/hooks/useDisplayName";
+import { useToast } from "@/hooks/use-toast";
 import { apiRequest, queryClient } from "@/lib/queryClient";
 import { format } from "date-fns";
 
@@ -24,6 +25,7 @@ interface ChatPanelProps {
 
 export default function ChatPanel({ listingId }: ChatPanelProps) {
   const { displayName, setDisplayName } = useDisplayName();
+  const { toast } = useToast();
   const [showNamePrompt, setShowNamePrompt] = useState(!displayName);
   const [tempName, setTempName] = useState("");
   const messagesEndRef = useRef<HTMLDivElement>(null);
@@ -60,6 +62,13 @@ export default function ChatPanel({ listingId }: ChatPanelProps) {
     },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["/api/listings", listingId, "messages"] });
+    },
+    onError: (error: any) => {
+      toast({
+        title: "Failed to send message",
+        description: error.message || "Please try again",
+        variant: "destructive",
+      });
     },
   });
 
