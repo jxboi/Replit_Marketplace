@@ -1,4 +1,13 @@
-import { type Listing, type InsertListing, type Message, type InsertMessage } from "@shared/schema";
+import { 
+  type Listing, 
+  type InsertListing, 
+  type Message, 
+  type InsertMessage,
+  type User,
+  type InsertUser,
+  type Review,
+  type InsertReview
+} from "@shared/schema";
 import { randomUUID } from "crypto";
 
 export interface IStorage {
@@ -7,21 +16,56 @@ export interface IStorage {
   createListing(listing: InsertListing): Promise<Listing>;
   getMessages(listingId: string): Promise<Message[]>;
   createMessage(message: InsertMessage): Promise<Message>;
+  getUser(id: string): Promise<User | undefined>;
+  getUserByName(name: string): Promise<User | undefined>;
+  createUser(user: InsertUser): Promise<User>;
+  updateUser(id: string, user: Partial<InsertUser>): Promise<User | undefined>;
+  getUserListings(userId: string): Promise<Listing[]>;
+  getUserReviews(userId: string): Promise<Review[]>;
+  createReview(review: InsertReview): Promise<Review>;
 }
 
 export class MemStorage implements IStorage {
   private listings: Map<string, Listing>;
   private messages: Map<string, Message[]>;
+  private users: Map<string, User>;
+  private reviews: Map<string, Review[]>;
 
   constructor() {
     this.listings = new Map();
     this.messages = new Map();
+    this.users = new Map();
+    this.reviews = new Map();
     this.seedData();
   }
 
   private seedData() {
-    //todo: remove mock functionality
-    const mockListings: InsertListing[] = [
+    const mockUsers: Array<{ name: string; bio: string; photoUrl: string }> = [
+      { name: "Sarah Chen", bio: "Tech enthusiast selling quality electronics", photoUrl: "" },
+      { name: "Michael Rodriguez", bio: "Vintage fashion collector", photoUrl: "" },
+      { name: "Alex Johnson", bio: "Outdoor adventure gear specialist", photoUrl: "" },
+      { name: "Emma Wilson", bio: "Audio equipment expert", photoUrl: "" },
+      { name: "David Park", bio: "Minimalist home decor lover", photoUrl: "" },
+      { name: "Jessica Martinez", bio: "Gaming enthusiast", photoUrl: "" },
+      { name: "Chris Anderson", bio: "Coffee aficionado", photoUrl: "" },
+      { name: "Nina Patel", bio: "Wellness and fitness advocate", photoUrl: "" },
+    ];
+
+    const userIds: string[] = [];
+    mockUsers.forEach((userData) => {
+      const id = randomUUID();
+      const user: User = {
+        id,
+        name: userData.name,
+        bio: userData.bio,
+        photoUrl: userData.photoUrl,
+        createdAt: new Date(Date.now() - Math.random() * 30 * 24 * 60 * 60 * 1000),
+      };
+      this.users.set(id, user);
+      userIds.push(id);
+    });
+
+    const mockListingsData = [
       {
         title: "iPhone 14 Pro Max 256GB",
         description: "Excellent condition, barely used. Includes original box, charger, and case. No scratches on screen. Battery health at 98%.",
@@ -112,14 +156,15 @@ export class MemStorage implements IStorage {
       },
     ];
 
-    mockListings.forEach((listing) => {
+    mockListingsData.forEach((listingData, index) => {
       const id = randomUUID();
-      const fullListing: Listing = {
-        ...listing,
+      const listing: Listing = {
+        ...listingData,
         id,
+        userId: userIds[index],
         createdAt: new Date(Date.now() - Math.random() * 7 * 24 * 60 * 60 * 1000),
       };
-      this.listings.set(id, fullListing);
+      this.listings.set(id, listing);
     });
   }
 
@@ -164,6 +209,67 @@ export class MemStorage implements IStorage {
     this.messages.set(insertMessage.listingId, listingMessages);
     
     return message;
+  }
+
+  async getUser(id: string): Promise<User | undefined> {
+    return this.users.get(id);
+  }
+
+  async getUserByName(name: string): Promise<User | undefined> {
+    return Array.from(this.users.values()).find(u => u.name === name);
+  }
+
+  async createUser(insertUser: InsertUser): Promise<User> {
+    const id = randomUUID();
+    const user: User = {
+      id,
+      name: insertUser.name,
+      bio: insertUser.bio || "",
+      photoUrl: insertUser.photoUrl || "",
+      createdAt: new Date(),
+    };
+    this.users.set(id, user);
+    return user;
+  }
+
+  async updateUser(id: string, userData: Partial<InsertUser>): Promise<User | undefined> {
+    const user = this.users.get(id);
+    if (!user) return undefined;
+    
+    const updated: User = {
+      ...user,
+      ...userData,
+    };
+    this.users.set(id, updated);
+    return updated;
+  }
+
+  async getUserListings(userId: string): Promise<Listing[]> {
+    return Array.from(this.listings.values())
+      .filter(l => l.userId === userId)
+      .sort((a, b) => new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime());
+  }
+
+  async getUserReviews(userId: string): Promise<Review[]> {
+    const userReviews = this.reviews.get(userId) || [];
+    return userReviews.sort((a, b) => 
+      new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime()
+    );
+  }
+
+  async createReview(insertReview: InsertReview): Promise<Review> {
+    const id = randomUUID();
+    const review: Review = {
+      ...insertReview,
+      id,
+      createdAt: new Date(),
+    };
+    
+    const userReviews = this.reviews.get(insertReview.userId) || [];
+    userReviews.push(review);
+    this.reviews.set(insertReview.userId, userReviews);
+    
+    return review;
   }
 }
 

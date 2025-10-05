@@ -1,8 +1,9 @@
 import { useQuery } from "@tanstack/react-query";
 import { useRoute, Link } from "wouter";
-import { ArrowLeft, MapPin, Clock, Mail } from "lucide-react";
+import { ArrowLeft, MapPin, Clock, User } from "lucide-react";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
+import { Button } from "@/components/ui/button";
 import { type Listing } from "@shared/schema";
 import { formatDistanceToNow } from "date-fns";
 import NavBar from "@/components/NavBar";
@@ -96,6 +97,30 @@ export default function ListingDetail() {
                     <Clock className="h-4 w-4" />
                     <span data-testid="text-time">Posted {timeAgo}</span>
                   </div>
+                </div>
+              </CardContent>
+            </Card>
+
+            <Card>
+              <CardHeader>
+                <CardTitle className="text-lg">Seller</CardTitle>
+              </CardHeader>
+              <CardContent>
+                <div className="flex items-center justify-between">
+                  <div className="flex items-center gap-3">
+                    <div className="flex h-10 w-10 items-center justify-center rounded-full bg-primary/10">
+                      <User className="h-5 w-5 text-primary" />
+                    </div>
+                    <div>
+                      <p className="font-medium" data-testid="text-seller-name">{listing.sellerName}</p>
+                      <p className="text-sm text-muted-foreground">{listing.location}</p>
+                    </div>
+                  </div>
+                  <Link href={`/users/${listing.userId}`}>
+                    <Button variant="outline" size="sm" data-testid="button-view-profile">
+                      View Profile
+                    </Button>
+                  </Link>
                 </div>
               </CardContent>
             </Card>

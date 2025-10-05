@@ -45,10 +45,34 @@ export default function CreateListing() {
 
   const createMutation = useMutation({
     mutationFn: async (data: InsertListing) => {
+      let userId: string | undefined;
+      
+      try {
+        const userResponse = await fetch(`/api/users?name=${encodeURIComponent(data.sellerName)}`);
+        if (userResponse.ok) {
+          const existingUser = await userResponse.json();
+          userId = existingUser?.id;
+        }
+      } catch (error) {
+        console.log("User not found, will create new user");
+      }
+      
+      if (!userId) {
+        const createUserResponse = await fetch("/api/users", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ name: data.sellerName }),
+        });
+        if (!createUserResponse.ok) throw new Error("Failed to create user");
+        const newUser = await createUserResponse.json();
+        userId = newUser.id;
+      }
+      
+      const listingData = { ...data, userId };
       const response = await fetch("/api/listings", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify(data),
+        body: JSON.stringify(listingData),
       });
       if (!response.ok) throw new Error("Failed to create listing");
       return response.json();
