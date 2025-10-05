@@ -27,6 +27,8 @@ export default function CreateListing() {
     resolver: zodResolver(insertListingSchema.extend({
       description: insertListingSchema.shape.description.optional().default(""),
       location: insertListingSchema.shape.location.optional().default(""),
+      sellerName: insertListingSchema.shape.sellerName.optional().default("Anonymous"),
+      sellerContact: insertListingSchema.shape.sellerContact.optional().default("Contact via marketplace"),
     })),
     defaultValues: {
       title: "",
@@ -35,8 +37,8 @@ export default function CreateListing() {
       category: "Other",
       condition: "Good",
       imageUrl: "",
-      sellerName: "",
-      sellerContact: "",
+      sellerName: "Anonymous",
+      sellerContact: "Contact via marketplace",
       location: "",
     },
   });
@@ -218,47 +220,6 @@ export default function CreateListing() {
                     </FormItem>
                   )}
                 />
-
-                <div className="border-t pt-6">
-                  <h3 className="mb-4 font-semibold text-foreground">Your Contact Info</h3>
-                  <div className="space-y-4">
-                    <FormField
-                      control={form.control}
-                      name="sellerName"
-                      render={({ field }) => (
-                        <FormItem>
-                          <FormLabel>Name *</FormLabel>
-                          <FormControl>
-                            <Input
-                              placeholder="Your name"
-                              {...field}
-                              data-testid="input-seller-name"
-                            />
-                          </FormControl>
-                          <FormMessage />
-                        </FormItem>
-                      )}
-                    />
-
-                    <FormField
-                      control={form.control}
-                      name="sellerContact"
-                      render={({ field }) => (
-                        <FormItem>
-                          <FormLabel>Email or Phone *</FormLabel>
-                          <FormControl>
-                            <Input
-                              placeholder="How buyers can reach you"
-                              {...field}
-                              data-testid="input-seller-contact"
-                            />
-                          </FormControl>
-                          <FormMessage />
-                        </FormItem>
-                      )}
-                    />
-                  </div>
-                </div>
 
                 <Button
                   type="submit"
