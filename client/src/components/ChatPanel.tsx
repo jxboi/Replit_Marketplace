@@ -110,27 +110,34 @@ export default function ChatPanel({ listingId }: ChatPanelProps) {
 
   if (showNamePrompt) {
     return (
-      <Card>
-        <CardHeader>
-          <CardTitle className="flex items-center gap-2">
+      <Card className="overflow-hidden">
+        <CardHeader className="bg-primary/5 border-b">
+          <CardTitle className="flex items-center gap-2 text-lg">
             <MessageSquare className="h-5 w-5" />
             Chat with Seller
           </CardTitle>
         </CardHeader>
-        <CardContent className="space-y-4">
-          <p className="text-sm text-muted-foreground">
-            Enter your name to start chatting
-          </p>
+        <CardContent className="space-y-4 p-6">
+          <div className="text-center space-y-2">
+            <div className="mx-auto w-16 h-16 rounded-full bg-primary/10 flex items-center justify-center">
+              <MessageSquare className="h-8 w-8 text-primary" />
+            </div>
+            <p className="text-sm text-muted-foreground">
+              Enter your name to start the conversation
+            </p>
+          </div>
           <Input
             placeholder="Your name"
             value={tempName}
             onChange={(e) => setTempName(e.target.value)}
             onKeyDown={(e) => e.key === "Enter" && handleSetName()}
+            className="h-11 text-base"
+            autoFocus
             data-testid="input-display-name"
           />
           <Button
             onClick={handleSetName}
-            className="w-full"
+            className="w-full h-11 text-base rounded-full"
             data-testid="button-set-name"
           >
             Start Chatting
@@ -141,55 +148,71 @@ export default function ChatPanel({ listingId }: ChatPanelProps) {
   }
 
   return (
-    <Card className="flex flex-col h-[600px]">
-      <CardHeader className="pb-3">
-        <CardTitle className="flex items-center gap-2 text-lg">
-          <MessageSquare className="h-5 w-5" />
+    <Card className="flex flex-col h-[600px] overflow-hidden">
+      <CardHeader className="bg-primary/5 border-b py-3 px-4">
+        <CardTitle className="flex items-center gap-2 text-base font-semibold">
+          <MessageSquare className="h-4 w-4" />
           Chat with Seller
         </CardTitle>
       </CardHeader>
-      <CardContent className="flex flex-col flex-1 min-h-0 space-y-4 p-4">
-        <div className="flex-1 overflow-y-auto space-y-3 pr-2" data-testid="div-messages-list">
-          {isLoading ? (
-            <div className="text-sm text-muted-foreground text-center py-8">
-              Loading messages...
+      
+      <div className="flex-1 overflow-y-auto p-4 space-y-2 bg-muted/20" data-testid="div-messages-list">
+        {isLoading ? (
+          <div className="flex items-center justify-center h-full">
+            <div className="text-sm text-muted-foreground">Loading messages...</div>
+          </div>
+        ) : allMessages.length === 0 ? (
+          <div className="flex flex-col items-center justify-center h-full text-center space-y-2">
+            <div className="w-12 h-12 rounded-full bg-muted flex items-center justify-center">
+              <MessageSquare className="h-6 w-6 text-muted-foreground" />
             </div>
-          ) : allMessages.length === 0 ? (
-            <div className="text-sm text-muted-foreground text-center py-8">
-              No messages yet. Be the first to say hello!
-            </div>
-          ) : (
-            allMessages.map((message) => (
-              <div
-                key={message.id}
-                className={`flex flex-col gap-1 ${
-                  message.senderDisplayName === displayName ? "items-end" : "items-start"
-                }`}
-                data-testid={`message-${message.id}`}
-              >
-                <div className="flex items-center gap-2">
-                  <span className="text-xs font-medium text-muted-foreground">
-                    {message.senderDisplayName}
-                  </span>
-                  <span className="text-xs text-muted-foreground">
-                    {format(new Date(message.createdAt), "HH:mm")}
-                  </span>
-                </div>
+            <p className="text-sm text-muted-foreground">
+              No messages yet
+            </p>
+            <p className="text-xs text-muted-foreground">
+              Say hello to the seller!
+            </p>
+          </div>
+        ) : (
+          <>
+            {allMessages.map((message, index) => {
+              const isOwnMessage = message.senderDisplayName === displayName;
+              const showName = index === 0 || allMessages[index - 1].senderDisplayName !== message.senderDisplayName;
+              
+              return (
                 <div
-                  className={`rounded-2xl px-4 py-2 max-w-[80%] ${
-                    message.senderDisplayName === displayName
-                      ? "bg-primary text-primary-foreground"
-                      : "bg-muted"
-                  }`}
+                  key={message.id}
+                  className={`flex ${isOwnMessage ? "justify-end" : "justify-start"} mb-1`}
+                  data-testid={`message-${message.id}`}
                 >
-                  <p className="text-sm">{message.body}</p>
+                  <div className={`flex flex-col gap-0.5 max-w-[75%] ${isOwnMessage ? "items-end" : "items-start"}`}>
+                    {showName && !isOwnMessage && (
+                      <span className="text-xs font-medium text-muted-foreground px-3">
+                        {message.senderDisplayName}
+                      </span>
+                    )}
+                    <div
+                      className={`rounded-2xl px-3 py-2 ${
+                        isOwnMessage
+                          ? "bg-primary text-primary-foreground rounded-tr-sm"
+                          : "bg-background border rounded-tl-sm"
+                      }`}
+                    >
+                      <p className="text-sm leading-relaxed break-words">{message.body}</p>
+                      <p className={`text-[10px] mt-1 ${isOwnMessage ? "text-primary-foreground/70" : "text-muted-foreground"}`}>
+                        {format(new Date(message.createdAt), "HH:mm")}
+                      </p>
+                    </div>
+                  </div>
                 </div>
-              </div>
-            ))
-          )}
-          <div ref={messagesEndRef} />
-        </div>
+              );
+            })}
+            <div ref={messagesEndRef} />
+          </>
+        )}
+      </div>
 
+      <div className="border-t bg-background p-3">
         <Form {...form}>
           <form onSubmit={form.handleSubmit(onSubmit)} className="flex gap-2">
             <FormField
@@ -201,6 +224,13 @@ export default function ChatPanel({ listingId }: ChatPanelProps) {
                     <Input
                       placeholder="Type a message..."
                       {...field}
+                      className="h-10 rounded-full bg-muted/50 border-0 focus-visible:ring-1"
+                      onKeyDown={(e) => {
+                        if (e.key === "Enter" && !e.shiftKey) {
+                          e.preventDefault();
+                          form.handleSubmit(onSubmit)();
+                        }
+                      }}
                       data-testid="input-message"
                     />
                   </FormControl>
@@ -210,14 +240,15 @@ export default function ChatPanel({ listingId }: ChatPanelProps) {
             <Button
               type="submit"
               size="icon"
-              disabled={sendMutation.isPending}
+              className="rounded-full h-10 w-10 flex-shrink-0"
+              disabled={sendMutation.isPending || !form.watch("body")?.trim()}
               data-testid="button-send"
             >
               <Send className="h-4 w-4" />
             </Button>
           </form>
         </Form>
-      </CardContent>
+      </div>
     </Card>
   );
 }
