@@ -62,7 +62,7 @@ export default function ListingDetail() {
 
           <div className="space-y-6">
             <Card>
-              <CardHeader className="space-y-4">
+              <CardHeader className="space-y-2">
                 <div>
                   <Badge className="mb-3" data-testid="badge-category">{listing.category}</Badge>
                   <CardTitle className="text-3xl" data-testid="text-title">{listing.title}</CardTitle>
