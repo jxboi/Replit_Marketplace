@@ -6,9 +6,10 @@ import { Link } from "wouter";
 interface NavBarProps {
   onSearch?: (query: string) => void;
   searchQuery?: string;
+  showSearch?: boolean;
 }
 
-export default function NavBar({ onSearch, searchQuery = "" }: NavBarProps) {
+export default function NavBar({ onSearch, searchQuery = "", showSearch = true }: NavBarProps) {
   return (
     <nav className="sticky top-0 z-50 border-b bg-white/80 backdrop-blur-md">
       <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
@@ -19,19 +20,21 @@ export default function NavBar({ onSearch, searchQuery = "" }: NavBarProps) {
             </a>
           </Link>
 
-          <div className="hidden flex-1 max-w-md sm:block">
-            <div className="relative">
-              <Search className="absolute left-4 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
-              <Input
-                type="search"
-                placeholder="Search for items..."
-                className="h-10 rounded-full bg-muted pl-11 pr-4 border-0 focus-visible:ring-2"
-                value={searchQuery}
-                onChange={(e) => onSearch?.(e.target.value)}
-                data-testid="input-search"
-              />
+          {showSearch && (
+            <div className="hidden flex-1 max-w-md sm:block">
+              <div className="relative">
+                <Search className="absolute left-4 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
+                <Input
+                  type="search"
+                  placeholder="Search for items..."
+                  className="h-10 rounded-full bg-muted pl-11 pr-4 border-0 focus-visible:ring-2"
+                  value={searchQuery}
+                  onChange={(e) => onSearch?.(e.target.value)}
+                  data-testid="input-search"
+                />
+              </div>
             </div>
-          </div>
+          )}
 
           <Link href="/create">
             <a data-testid="link-create">
@@ -43,19 +46,21 @@ export default function NavBar({ onSearch, searchQuery = "" }: NavBarProps) {
           </Link>
         </div>
 
-        <div className="pb-3 sm:hidden">
-          <div className="relative">
-            <Search className="absolute left-4 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
-            <Input
-              type="search"
-              placeholder="Search for items..."
-              className="h-10 rounded-full bg-muted pl-11 pr-4 border-0 focus-visible:ring-2"
-              value={searchQuery}
-              onChange={(e) => onSearch?.(e.target.value)}
-              data-testid="input-search-mobile"
-            />
+        {showSearch && (
+          <div className="pb-3 sm:hidden">
+            <div className="relative">
+              <Search className="absolute left-4 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
+              <Input
+                type="search"
+                placeholder="Search for items..."
+                className="h-10 rounded-full bg-muted pl-11 pr-4 border-0 focus-visible:ring-2"
+                value={searchQuery}
+                onChange={(e) => onSearch?.(e.target.value)}
+                data-testid="input-search-mobile"
+              />
+            </div>
           </div>
-        </div>
+        )}
       </div>
     </nav>
   );

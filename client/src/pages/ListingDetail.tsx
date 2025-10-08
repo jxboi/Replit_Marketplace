@@ -21,7 +21,7 @@ export default function ListingDetail() {
   if (isLoading) {
     return (
       <div className="min-h-screen bg-background">
-        <NavBar />
+        <NavBar showSearch={false} />
         <div className="flex items-center justify-center py-24">
           <div className="h-8 w-8 animate-spin rounded-full border-4 border-primary border-t-transparent" />
         </div>
@@ -32,7 +32,7 @@ export default function ListingDetail() {
   if (!listing) {
     return (
       <div className="min-h-screen bg-background">
-        <NavBar />
+        <NavBar showSearch={false} />
         <div className="flex flex-col items-center justify-center py-24">
           <p className="text-xl font-semibold text-foreground">Listing not found</p>
         </div>
@@ -44,7 +44,7 @@ export default function ListingDetail() {
 
   return (
     <div className="min-h-screen bg-background">
-      <NavBar />
+      <NavBar showSearch={false} />
       
       <main className="mx-auto max-w-7xl px-4 py-8 sm:px-6 lg:px-8">
         <div className="grid gap-8 lg:grid-cols-2">
