@@ -2,12 +2,15 @@ import { type Listing } from "@shared/schema";
 import { Card } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Link } from "wouter";
+import { formatDistanceToNow } from "date-fns";
 
 interface ListingCardProps {
   listing: Listing;
 }
 
 export default function ListingCard({ listing }: ListingCardProps) {
+  const timeAgo = formatDistanceToNow(new Date(listing.createdAt), { addSuffix: true });
+  
   return (
     <Link href={`/listing/${listing.id}`}>
       <a data-testid={`link-listing-${listing.id}`}>
@@ -33,9 +36,9 @@ export default function ListingCard({ listing }: ListingCardProps) {
               <p className="text-2xl font-bold text-foreground" data-testid={`text-price-${listing.id}`}>
                 ${listing.price.toLocaleString()}
               </p>
-              <Badge variant="outline" className="text-xs" data-testid={`badge-category-${listing.id}`}>
-                {listing.category}
-              </Badge>
+              <span className="text-xs text-muted-foreground" data-testid={`text-time-${listing.id}`}>
+                {timeAgo}
+              </span>
             </div>
           </div>
         </Card>
