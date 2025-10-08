@@ -26,9 +26,13 @@ interface ChatPanelProps {
 export default function ChatPanel({ listingId }: ChatPanelProps) {
   const { displayName, setDisplayName } = useDisplayName();
   const { toast } = useToast();
-  const [showNamePrompt, setShowNamePrompt] = useState(!displayName);
-  const [tempName, setTempName] = useState("");
   const messagesEndRef = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    if (!displayName) {
+      setDisplayName("User");
+    }
+  }, [displayName, setDisplayName]);
 
   const { data: messages = [], isLoading } = useQuery<Message[]>({
     queryKey: ["/api/listings", listingId, "messages"],
@@ -73,11 +77,6 @@ export default function ChatPanel({ listingId }: ChatPanelProps) {
   });
 
   const onSubmit = async (data: { body: string }) => {
-    if (!displayName) {
-      setShowNamePrompt(true);
-      return;
-    }
-
     const optimisticMessage: Message = {
       id: `temp-${Date.now()}`,
       listingId,
@@ -97,55 +96,9 @@ export default function ChatPanel({ listingId }: ChatPanelProps) {
     }
   };
 
-  const handleSetName = () => {
-    if (tempName.trim()) {
-      setDisplayName(tempName.trim());
-      setShowNamePrompt(false);
-    }
-  };
-
   useEffect(() => {
     messagesEndRef.current?.scrollIntoView({ behavior: "smooth" });
   }, [allMessages]);
-
-  if (showNamePrompt) {
-    return (
-      <Card className="overflow-hidden">
-        <CardHeader className="bg-primary/5 border-b">
-          <CardTitle className="flex items-center gap-2 text-lg">
-            <MessageSquare className="h-5 w-5" />
-            Chat with Seller
-          </CardTitle>
-        </CardHeader>
-        <CardContent className="space-y-4 p-6">
-          <div className="text-center space-y-2">
-            <div className="mx-auto w-16 h-16 rounded-full bg-primary/10 flex items-center justify-center">
-              <MessageSquare className="h-8 w-8 text-primary" />
-            </div>
-            <p className="text-sm text-muted-foreground">
-              Enter your name to start the conversation
-            </p>
-          </div>
-          <Input
-            placeholder="Your name"
-            value={tempName}
-            onChange={(e) => setTempName(e.target.value)}
-            onKeyDown={(e) => e.key === "Enter" && handleSetName()}
-            className="h-11 text-base"
-            autoFocus
-            data-testid="input-display-name"
-          />
-          <Button
-            onClick={handleSetName}
-            className="w-full h-11 text-base rounded-full"
-            data-testid="button-set-name"
-          >
-            Start Chatting
-          </Button>
-        </CardContent>
-      </Card>
-    );
-  }
 
   return (
     <Card className="flex flex-col h-[600px] overflow-hidden">
