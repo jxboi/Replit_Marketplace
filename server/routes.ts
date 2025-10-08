@@ -116,7 +116,14 @@ export async function registerRoutes(app: Express): Promise<Server> {
 
   app.patch("/api/users/:id", async (req, res) => {
     try {
-      const user = await storage.updateUser(req.params.id, req.body);
+      const updateSchema = insertUserSchema.partial();
+      const result = updateSchema.safeParse(req.body);
+      
+      if (!result.success) {
+        return res.status(400).json({ error: "Invalid user data" });
+      }
+      
+      const user = await storage.updateUser(req.params.id, result.data);
       if (!user) {
         return res.status(404).json({ error: "User not found" });
       }

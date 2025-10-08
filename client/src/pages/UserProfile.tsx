@@ -70,7 +70,7 @@ export default function UserProfile() {
   const form = useForm<ReviewFormData>({
     resolver: zodResolver(reviewFormSchema),
     defaultValues: {
-      reviewerId: "",
+      reviewerName: "",
       rating: 5,
       comment: "",
     },
@@ -241,7 +241,7 @@ export default function UserProfile() {
               ) : (
                 <div className="space-y-3" data-testid="div-listings">
                   {listings.map((listing) => (
-                    <Link key={listing.id} href={`/listings/${listing.id}`}>
+                    <Link key={listing.id} href={`/listing/${listing.id}`}>
                       <div 
                         className="flex gap-3 p-3 rounded-lg border hover-elevate active-elevate-2 cursor-pointer"
                         data-testid={`listing-${listing.id}`}
@@ -287,7 +287,7 @@ export default function UserProfile() {
                     <form onSubmit={form.handleSubmit(onSubmitReview)} className="space-y-4">
                       <FormField
                         control={form.control}
-                        name="reviewerId"
+                        name="reviewerName"
                         render={({ field }) => (
                           <FormItem>
                             <FormLabel>Your Name</FormLabel>
@@ -389,7 +389,7 @@ export default function UserProfile() {
                     <div key={review.id} className="space-y-2" data-testid={`review-${review.id}`}>
                       <div className="flex items-center justify-between">
                         <div className="flex items-center gap-2">
-                          <span className="font-medium text-sm">{review.reviewerId}</span>
+                          <span className="font-medium text-sm">{review.reviewerName}</span>
                           <div className="flex">
                             {Array.from({ length: 5 }).map((_, i) => (
                               <Star

@@ -45,7 +45,7 @@ export type Listing = typeof listings.$inferSelect;
 export const reviews = pgTable("reviews", {
   id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
   userId: varchar("user_id").notNull(),
-  reviewerId: varchar("reviewer_id").notNull(),
+  reviewerName: text("reviewer_name").notNull(),
   rating: real("rating").notNull(),
   comment: text("comment").notNull(),
   createdAt: timestamp("created_at").defaultNow().notNull(),
@@ -56,6 +56,7 @@ export const insertReviewSchema = createInsertSchema(reviews).omit({
   createdAt: true,
 }).extend({
   rating: z.number().min(1).max(5),
+  reviewerName: z.string().min(1, "Name is required"),
 });
 
 export type InsertReview = z.infer<typeof insertReviewSchema>;

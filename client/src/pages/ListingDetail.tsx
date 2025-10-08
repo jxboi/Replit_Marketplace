@@ -54,20 +54,20 @@ export default function ListingDetail() {
           </a>
         </Link>
 
-        <div className="grid gap-8 lg:grid-cols-5">
-          <div className="lg:col-span-3">
+        <div className="grid gap-8 lg:grid-cols-2">
+          <div>
             <div className="overflow-hidden rounded-2xl bg-muted">
               <img
                 src={listing.imageUrl}
                 alt={listing.title}
                 className="w-full object-cover"
-                style={{ maxHeight: "600px" }}
+                style={{ maxHeight: "400px" }}
                 data-testid="img-listing"
               />
             </div>
           </div>
 
-          <div className="space-y-6 lg:col-span-2">
+          <div className="space-y-6">
             <Card>
               <CardHeader className="space-y-4">
                 <div>
