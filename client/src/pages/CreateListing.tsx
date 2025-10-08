@@ -3,7 +3,6 @@ import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useMutation } from "@tanstack/react-query";
 import { useLocation } from "wouter";
-import { ArrowLeft } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
@@ -103,15 +102,6 @@ export default function CreateListing() {
       <NavBar />
       
       <main className="mx-auto max-w-2xl px-4 py-8 sm:px-6 lg:px-8">
-        <button
-          onClick={() => navigate("/")}
-          className="mb-6 inline-flex items-center gap-2 text-sm text-muted-foreground hover:text-foreground"
-          data-testid="button-back"
-        >
-          <ArrowLeft className="h-4 w-4" />
-          Back to listings
-        </button>
-
         <Card>
           <CardHeader>
             <CardTitle className="text-2xl">List Your Item</CardTitle>

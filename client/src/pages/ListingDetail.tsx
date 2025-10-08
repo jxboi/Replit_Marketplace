@@ -1,6 +1,6 @@
 import { useQuery } from "@tanstack/react-query";
 import { useRoute, Link } from "wouter";
-import { ArrowLeft, MapPin, Clock, User } from "lucide-react";
+import { MapPin, Clock, User } from "lucide-react";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -47,13 +47,6 @@ export default function ListingDetail() {
       <NavBar />
       
       <main className="mx-auto max-w-7xl px-4 py-8 sm:px-6 lg:px-8">
-        <Link href="/">
-          <a className="mb-6 inline-flex items-center gap-2 text-sm text-muted-foreground hover:text-foreground" data-testid="link-back">
-            <ArrowLeft className="h-4 w-4" />
-            Back to listings
-          </a>
-        </Link>
-
         <div className="grid gap-8 lg:grid-cols-2">
           <div>
             <div className="overflow-hidden rounded-2xl bg-muted">
